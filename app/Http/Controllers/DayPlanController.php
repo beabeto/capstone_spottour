@@ -20,17 +20,15 @@ class DayPlanController extends Controller
 
         $plans = DayPlan::with(['spot', 'hotel', 'food'])
             ->where('user_id', Auth::id())
-            ->latest()
-            ->take(6)
-            ->get();
+            ->orderByDesc('id')
+            ->paginate(10);
 
         return view('user.day-plan', [
             'spots' => Spot::where('status', 'approved')->orderBy('name')->get(),
             'hotels' => Hotel::where('status', 'approved')->orderBy('name')->get(),
             'foods' => Food::where('status', 'approved')->orderBy('name')->get(),
             'plans' => $plans,
-            'plan' => $plans->first(),
-            'pins' => $plans->first() ? $this->pins($plans->first()) : [],
+            'planPins' => $plans->getCollection()->mapWithKeys(fn (DayPlan $plan) => [$plan->id => $this->pins($plan)]),
         ]);
     }
 

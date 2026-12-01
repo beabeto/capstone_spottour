@@ -30,7 +30,7 @@ href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) 
     <div>
         <span>{{ !empty($isAdmin) ? 'Administrator workspace' : 'Reservation workspace' }}</span>
         <h1>{{ !empty($isAdmin) ? 'All Reservations Calendar' : 'Reservation Calendar' }}</h1>
-        <p>Spot, hotel, and restaurant reservations each have their own color. A solid block is confirmed, a dashed block is pending, and a faded block is cancelled or rejected.</p>
+        <p>Colors identify spot, hotel, and restaurant reservations. The style shows reservation approval status; select a reservation to see payment status separately.</p>
     </div>
     <div class="calendar-filter">
         <select id="calendarPeriod" aria-label="Calendar period">
@@ -48,6 +48,43 @@ href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) 
         if (in_array($status, $pendingStatuses, true)) return 'pending';
         return $status === 'approved' ? 'approved' : 'cancelled';
     };
+    $calendarReservationStatus = fn ($status) => match ($status) {
+        'approved' => 'Approved by owner',
+        'pending_payment' => 'Awaiting traveller payment',
+        'pending_verification' => 'Awaiting payment verification',
+        'pending' => 'Awaiting owner approval',
+        'cancelled' => 'Cancelled',
+        'rejected' => 'Rejected',
+        default => ucfirst(str_replace('_', ' ', (string) $status)),
+    };
+    $calendarPaymentStatus = function ($booking) {
+        $method = $booking->payment_method;
+        $methodName = \App\Support\PaymentChoice::label($method);
+
+        if (\App\Support\PaymentChoice::paidOnline($booking)) {
+            return $booking->status === 'approved'
+                ? 'Paid online; reservation approved'
+                : 'Paid online; awaiting owner approval';
+        }
+
+        if ($method === 'cash') {
+            return $booking->status === 'approved'
+                ? 'Cash selected; payment is handled at the place'
+                : 'Cash selected; verify payment at the place before approval';
+        }
+
+        if ($booking->receipt) {
+            return $booking->status === 'approved'
+                ? $methodName.' receipt verified'
+                : $methodName.' receipt submitted; awaiting owner verification';
+        }
+
+        if (\App\Support\PaymentChoice::hosted($method)) {
+            return 'Awaiting '.$methodName.' checkout';
+        }
+
+        return $method ? 'No payment receipt recorded yet' : 'Payment details not recorded';
+    };
 @endphp
 <div class="calendar-summary" aria-label="Reservation type colors">
     <div><span class="calendar-dot spot"></span><strong>Tourist spot</strong><small>{{ $bookings->count() }} reservations</small></div>
@@ -55,8 +92,8 @@ href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) 
     <div><span class="calendar-dot restaurant"></span><strong>Restaurant</strong><small>{{ $foodBookings->count() }} reservations</small></div>
 </div>
 <div class="calendar-status-key" aria-label="Reservation status styles">
-    <span class="cal-chip approved">Confirmed · {{ $bookings->where('status','approved')->count() + $hotelBookings->where('status','approved')->count() + $foodBookings->where('status','approved')->count() }}</span>
-    <span class="cal-chip pending">Pending · {{ $bookings->whereIn('status',$pendingStatuses)->count() + $hotelBookings->whereIn('status',$pendingStatuses)->count() + $foodBookings->whereIn('status',$pendingStatuses)->count() }}</span>
+    <span class="cal-chip approved">Approved by owner: {{ $bookings->where('status','approved')->count() + $hotelBookings->where('status','approved')->count() + $foodBookings->where('status','approved')->count() }}</span>
+    <span class="cal-chip pending">Not approved yet: {{ $bookings->whereIn('status',$pendingStatuses)->count() + $hotelBookings->whereIn('status',$pendingStatuses)->count() + $foodBookings->whereIn('status',$pendingStatuses)->count() }}</span>
     <span class="cal-chip cancelled">Cancelled or rejected · {{ $bookings->whereIn('status',['cancelled','rejected'])->count() + $hotelBookings->whereIn('status',['cancelled','rejected'])->count() + $foodBookings->whereIn('status',['cancelled','rejected'])->count() }}</span>
 </div>
 
@@ -123,7 +160,8 @@ function()
 
             total:'{{ number_format($booking->total_price,2) }}',
 
-            status:'{{ ucfirst($booking->status) }}'
+            status:@json($calendarReservationStatus($booking->status)),
+            paymentStatus:@json($calendarPaymentStatus($booking))
         }
 
     },
@@ -161,7 +199,8 @@ function()
 
             total:'{{ number_format($booking->total_price,2) }}',
 
-            status:'{{ ucfirst($booking->status) }}'
+            status:@json($calendarReservationStatus($booking->status)),
+            paymentStatus:@json($calendarPaymentStatus($booking))
         }
 
     },
@@ -196,7 +235,8 @@ function()
 
             time:'{{ $booking->reservation_time }}',
 
-            status:'{{ ucfirst($booking->status) }}'
+            status:@json($calendarReservationStatus($booking->status)),
+            paymentStatus:@json($calendarPaymentStatus($booking))
         }
 
     },
@@ -215,7 +255,9 @@ function()
 
         '\nUser: ' + info.event.extendedProps.user +
 
-        '\nStatus: ' + info.event.extendedProps.status;
+        '\nReservation status: ' + info.event.extendedProps.status +
+
+        '\nPayment status: ' + info.event.extendedProps.paymentStatus;
 
     if(info.event.extendedProps.type == 'Spot')
     {

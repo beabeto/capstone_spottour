@@ -67,10 +67,14 @@
         <button type="submit" class="submit-payment-btn">Build my day</button>
     </form>
 
-    @if($plan)
+    <section class="saved-day-plans" aria-labelledby="savedPlansTitle">
+        <div class="saved-day-plans-heading">
+            <div><span>Your itineraries</span><h2 id="savedPlansTitle">My day plans</h2></div>
+            <span class="saved-plan-count">{{ $plans->total() }} saved</span>
+        </div>
+    @forelse($plans as $plan)
         @php
             $planDate = $plan->plan_date->toDateString();
-            $spotTime = $plan->spot_time ? \Carbon\Carbon::parse($plan->spot_time)->format('H:i') : '08:00';
             $foodTime = $plan->food_time ? \Carbon\Carbon::parse($plan->food_time)->format('H:i') : '12:00';
             $checkOut = $plan->plan_date->copy()->addDay()->toDateString();
             $spotUrl = $plan->spot ? '/booking/spot/'.$plan->spot->id.'?'.http_build_query(['booking_date' => $planDate]) : null;
@@ -84,7 +88,7 @@
                 <p>This plan is only your schedule. Open each stop below, finish the reservation form, then choose cash, GCash, Maya, or bank transfer on the payment page.</p>
             </div>
 
-            <h2>{{ $plan->plan_date->format('F d, Y') }}</h2>
+            <h2>Day plan {{ $plans->firstItem() + $loop->index }} · {{ $plan->plan_date->format('F d, Y') }}</h2>
             @if($plan->note)<p class="day-plan-note">{{ $plan->note }}</p>@endif
 
             <div class="day-plan-timeline">
@@ -92,7 +96,7 @@
                     <div>
                         <strong>Morning</strong>
                         @if($plan->spot_time)<span class="day-plan-time">{{ $plan->timeLabel('spot_time') }}</span>@endif
-                        <span>{{ $plan->spot->name ?? 'No spot yet' }}</span>
+                        <span>{{ $plan->spot->name ?? 'No spot selected' }}</span>
                     </div>
                     @if($spotUrl)
                         <a class="day-plan-book" href="{{ $spotUrl }}">Book &amp; pay</a>
@@ -102,7 +106,7 @@
                     <div>
                         <strong>Meal</strong>
                         @if($plan->food_time)<span class="day-plan-time">{{ $plan->timeLabel('food_time') }}</span>@endif
-                        <span>{{ $plan->food->name ?? 'No restaurant yet' }}</span>
+                        <span>{{ $plan->food->name ?? 'No restaurant selected' }}</span>
                     </div>
                     @if($foodUrl)
                         <a class="day-plan-book" href="{{ $foodUrl }}">Reserve &amp; pay</a>
@@ -112,7 +116,7 @@
                     <div>
                         <strong>Stay</strong>
                         @if($plan->hotel_time)<span class="day-plan-time">{{ $plan->timeLabel('hotel_time') }}</span>@endif
-                        <span>{{ $plan->hotel->name ?? 'No hotel yet' }}</span>
+                        <span>{{ $plan->hotel->name ?? 'No hotel selected' }}</span>
                     </div>
                     @if($hotelUrl)
                         <a class="day-plan-book" href="{{ $hotelUrl }}">Reserve &amp; pay</a>
@@ -121,9 +125,13 @@
             </div>
 
             <p class="day-plan-hint">Pay separately for each place. After payment, check <a href="/user/bookings">My bookings</a> for confirmation.</p>
-            <div id="planMap" class="day-plan-map"></div>
+            <div id="planMap-{{ $plan->id }}" class="day-plan-map" data-plan-map="{{ $plan->id }}"></div>
         </section>
-    @endif
+    @empty
+        <div class="saved-plans-empty">You have not created a day plan yet. Use the form above to build your first itinerary.</div>
+    @endforelse
+        @if($plans->hasPages())<div class="saved-plans-pagination">{{ $plans->links() }}</div>@endif
+    </section>
 </main>
 <style>
 body.day-plan-page .booking-form-shell{padding-top:28px!important}
@@ -146,26 +154,35 @@ body.day-plan-page .back-link:hover{border-color:#167b69;background:#f3fbf8;colo
 .day-plan-hint{margin:4px 0 14px;color:#607772;font-size:13px;line-height:1.45}
 .day-plan-hint a{color:#167b69;font-weight:800}
 .day-plan-map{height:320px;margin-top:4px;border-radius:12px;overflow:hidden}
+.saved-day-plans{display:grid;gap:14px;margin-top:22px}
+.saved-day-plans-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border:1px solid #d7e8e3;border-radius:14px;background:#fff}
+.saved-day-plans-heading span:first-child,.day-plan-number{color:#167b69;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.saved-day-plans-heading h2{margin:2px 0 0;color:#17473f;font-size:22px}
+.saved-plan-count{padding:7px 11px;border-radius:999px;background:#e8f5f1;color:#126a59;font-size:12px;font-weight:800}
+.day-plan-result h2{margin:0 0 14px;color:#17473f;font-size:20px}
+.saved-plans-empty{padding:24px;border:1px dashed #c9e2da;border-radius:14px;background:#fff;color:#607772;text-align:center}
+.saved-plans-pagination{overflow-x:auto;padding:6px 0}
 @media(max-width:640px){
 .day-plan-stop,.day-plan-row > div{grid-template-columns:1fr}
 .day-plan-row{flex-direction:column;align-items:stretch}
 .day-plan-book{width:100%}
+.saved-day-plans-heading{align-items:flex-start}
 }
 </style>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-@if($plan)
 <script>
-const pins = @json($pins);
-const map = L.map('planMap').setView([9.7868, 125.495], 13);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
-const bounds = [];
-pins.forEach((pin) => {
-    if (pin.lat === null || pin.lng === null) return;
-    L.marker([pin.lat, pin.lng]).addTo(map).bindPopup('<a href="'+pin.url+'">'+pin.label+'</a>');
-    bounds.push([pin.lat, pin.lng]);
+const planPins = @json($planPins);
+document.querySelectorAll('[data-plan-map]').forEach((element) => {
+    const map = L.map(element.id).setView([9.7868, 125.495], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+    const bounds = [];
+    (planPins[element.dataset.planMap] || []).forEach((pin) => {
+        if (pin.lat === null || pin.lng === null) return;
+        L.marker([pin.lat, pin.lng]).addTo(map).bindPopup('<a href="'+pin.url+'">'+pin.label+'</a>');
+        bounds.push([pin.lat, pin.lng]);
+    });
+    if (bounds.length) map.fitBounds(bounds, { padding: [28, 28] });
 });
-if (bounds.length) map.fitBounds(bounds, { padding: [28, 28] });
 </script>
-@endif
 </body>
 </html>

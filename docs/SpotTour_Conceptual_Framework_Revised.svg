@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" role="img" aria-labelledby="title description">
+  <title id="title">Revised Conceptual Framework of SpotTour</title>
+  <desc id="description">An Input, Process, Output, and Evaluation framework for SpotTour, including traveller, owner, and administrator users and a feedback loop from evaluation to system process.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L11,6 L1,11 z" fill="#177d6b"/>
+    </marker>
+    <marker id="arrow-dark" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L11,6 L1,11 z" fill="#536b66"/>
+    </marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#193c36}
+      .title{font-size:36px;font-weight:700;letter-spacing:-.5px}
+      .subtitle{font-size:18px;fill:#617873}
+      .role-label{font-size:13px;font-weight:700;letter-spacing:1.5px;fill:#617873}
+      .role{font-size:16px;font-weight:700}
+      .card{fill:#fff;stroke:#c9ddd7;stroke-width:2}
+      .head{fill:#e7f4ef}
+      .headtext{font-size:24px;font-weight:700;letter-spacing:.5px}
+      .desc{font-size:15px;fill:#617873}
+      .item{font-size:17px;fill:#294740}
+      .subhead{font-size:16px;font-weight:700;letter-spacing:.6px}
+      .evaltext{font-size:16px;fill:#294740}
+      .flow{fill:none;stroke:#177d6b;stroke-width:4;marker-end:url(#arrow)}
+      .loop{fill:none;stroke:#536b66;stroke-width:3;stroke-dasharray:9 7;marker-end:url(#arrow-dark)}
+    </style>
+  </defs>
+
+  <rect width="1800" height="1040" fill="#f7faf9"/>
+  <text x="900" y="58" text-anchor="middle" class="title">Conceptual Framework of SpotTour</text>
+  <text x="900" y="91" text-anchor="middle" class="subtitle">Input - Process - Output with Evaluation and Feedback</text>
+
+  <text x="900" y="127" text-anchor="middle" class="role-label">SYSTEM USERS</text>
+  <g>
+    <rect x="670" y="142" width="145" height="42" rx="21" fill="#e8f3ff" stroke="#a9c9e5" stroke-width="1.5"/>
+    <text x="742" y="169" text-anchor="middle" class="role">Traveller</text>
+    <rect x="827" y="142" width="145" height="42" rx="21" fill="#fff3dc" stroke="#e7ca8c" stroke-width="1.5"/>
+    <text x="899" y="169" text-anchor="middle" class="role">Owner</text>
+    <rect x="984" y="142" width="145" height="42" rx="21" fill="#f0eaff" stroke="#c3b4e5" stroke-width="1.5"/>
+    <text x="1056" y="169" text-anchor="middle" class="role">Administrator</text>
+  </g>
+  <path d="M900 184 V212" class="flow"/>
+
+  <!-- Input -->
+  <g>
+    <rect x="50" y="230" width="370" height="555" rx="18" class="card"/>
+    <path d="M68 230 H402 Q420 230 420 248 V300 H50 V248 Q50 230 68 230Z" class="head"/>
+    <text x="82" y="274" class="headtext">INPUT</text>
+    <text x="82" y="328" class="desc">Information and requests provided to the system</text>
+    <circle cx="83" cy="376" r="5" fill="#177d6b"/><text x="101" y="382" class="item"><tspan x="101">Account details and user roles</tspan><tspan x="101" dy="23">(traveller, owner, administrator)</tspan></text>
+    <circle cx="83" cy="445" r="5" fill="#177d6b"/><text x="101" y="451" class="item"><tspan x="101">Tourism listings: spots, hotels,</tspan><tspan x="101" dy="23">restaurants, rooms and menus</tspan></text>
+    <circle cx="83" cy="514" r="5" fill="#177d6b"/><text x="101" y="520" class="item"><tspan x="101">Packages, prices and availability</tspan></text>
+    <circle cx="83" cy="568" r="5" fill="#177d6b"/><text x="101" y="574" class="item"><tspan x="101">Search details, trip dates and</tspan><tspan x="101" dy="23">booking requests</tspan></text>
+    <circle cx="83" cy="637" r="5" fill="#177d6b"/><text x="101" y="643" class="item"><tspan x="101">Payment choices and payment proof</tspan></text>
+    <circle cx="83" cy="691" r="5" fill="#177d6b"/><text x="101" y="697" class="item"><tspan x="101">Trip preferences, ratings, reviews</tspan><tspan x="101" dy="23">and feedback</tspan></text>
+  </g>
+
+  <!-- Process -->
+  <g>
+    <rect x="455" y="230" width="420" height="555" rx="18" class="card"/>
+    <path d="M473 230 H857 Q875 230 875 248 V300 H455 V248 Q455 230 473 230Z" fill="#d9eee7"/>
+    <text x="487" y="274" class="headtext">PROCESS</text>
+    <text x="487" y="328" class="desc">SpotTour functions applied to the inputs</text>
+    <circle cx="488" cy="376" r="5" fill="#177d6b"/><text x="506" y="382" class="item"><tspan x="506">Register users and apply role-based access</tspan></text>
+    <circle cx="488" cy="430" r="5" fill="#177d6b"/><text x="506" y="436" class="item"><tspan x="506">Create, update and review listings;</tspan><tspan x="506" dy="23">manage rooms, menus and packages</tspan></text>
+    <circle cx="488" cy="499" r="5" fill="#177d6b"/><text x="506" y="505" class="item"><tspan x="506">Search listings and display map</tspan><tspan x="506" dy="23">and location information</tspan></text>
+    <circle cx="488" cy="568" r="5" fill="#177d6b"/><text x="506" y="574" class="item"><tspan x="506">Process spot, hotel and restaurant</tspan><tspan x="506" dy="23">reservations and payment status</tspan></text>
+    <circle cx="488" cy="637" r="5" fill="#177d6b"/><text x="506" y="643" class="item"><tspan x="506">Maintain favorites, bookmarks,</tspan><tspan x="506" dy="23">checklists and day plans</tspan></text>
+    <circle cx="488" cy="706" r="5" fill="#177d6b"/><text x="506" y="712" class="item"><tspan x="506">Send notifications; provide helper/chat</tspan><tspan x="506" dy="23">and feedback functions</tspan></text>
+  </g>
+
+  <!-- Output -->
+  <g>
+    <rect x="910" y="230" width="370" height="555" rx="18" class="card"/>
+    <path d="M928 230 H1262 Q1280 230 1280 248 V300 H910 V248 Q910 230 928 230Z" fill="#e7f4ef"/>
+    <text x="942" y="274" class="headtext">OUTPUT</text>
+    <text x="942" y="328" class="desc">Information and results presented by SpotTour</text>
+    <circle cx="943" cy="376" r="5" fill="#177d6b"/><text x="961" y="382" class="item"><tspan x="961">Discoverable tourism listings with</tspan><tspan x="961" dy="23">location information</tspan></text>
+    <circle cx="943" cy="445" r="5" fill="#177d6b"/><text x="961" y="451" class="item"><tspan x="961">Booking status, confirmations and</tspan><tspan x="961" dy="23">payment records</tspan></text>
+    <circle cx="943" cy="514" r="5" fill="#177d6b"/><text x="961" y="520" class="item"><tspan x="961">Saved collections and organized</tspan><tspan x="961" dy="23">traveller day plans</tspan></text>
+    <circle cx="943" cy="583" r="5" fill="#177d6b"/><text x="961" y="589" class="item"><tspan x="961">Owner dashboards and reservation</tspan><tspan x="961" dy="23">calendar</tspan></text>
+    <circle cx="943" cy="652" r="5" fill="#177d6b"/><text x="961" y="658" class="item"><tspan x="961">Administrator reports and account</tspan><tspan x="961" dy="23">and listing management</tspan></text>
+    <circle cx="943" cy="721" r="5" fill="#177d6b"/><text x="961" y="727" class="item"><tspan x="961">Notifications, chat replies, reviews</tspan><tspan x="961" dy="23">and feedback records</tspan></text>
+  </g>
+
+  <!-- Evaluation -->
+  <g>
+    <rect x="1315" y="230" width="435" height="555" rx="18" class="card"/>
+    <path d="M1333 230 H1732 Q1750 230 1750 248 V300 H1315 V248 Q1315 230 1333 230Z" fill="#e9e6f7"/>
+    <text x="1347" y="274" class="headtext">EVALUATION</text>
+    <text x="1347" y="328" class="desc">Review system performance from user experience</text>
+    <rect x="1347" y="356" width="371" height="155" rx="12" fill="#f7f5ff" stroke="#d4cbed" stroke-width="1.5"/>
+    <text x="1368" y="389" class="subhead" fill="#594b86">FUNCTIONALITY</text>
+    <text x="1368" y="421" class="evaltext"><tspan x="1368">Check whether core features work as intended,</tspan><tspan x="1368" dy="23">including account access, listing management,</tspan><tspan x="1368" dy="23">search, bookings, payments and trip planning.</tspan></text>
+    <rect x="1347" y="531" width="371" height="155" rx="12" fill="#f0f8f5" stroke="#c5dfd5" stroke-width="1.5"/>
+    <text x="1368" y="564" class="subhead" fill="#176b5d">USABILITY</text>
+    <text x="1368" y="596" class="evaltext"><tspan x="1368">Assess ease of navigation, clarity of information</tspan><tspan x="1368" dy="23">and use across traveller, owner and administrator</tspan><tspan x="1368" dy="23">interfaces, including mobile screens.</tspan></text>
+    <text x="1347" y="728" class="desc"><tspan x="1347">Evaluation findings guide refinements to system</tspan><tspan x="1347" dy="22">functions and interface design.</tspan></text>
+  </g>
+
+  <!-- Main IPO flow -->
+  <path d="M420 510 H449" class="flow"/>
+  <path d="M875 510 H904" class="flow"/>
+  <path d="M1280 510 H1309" class="flow"/>
+
+  <!-- Evaluation feedback loop -->
+  <path d="M1532 785 V876 H665 V791" class="loop"/>
+  <rect x="770" y="850" width="660" height="52" rx="26" fill="#f7faf9" stroke="#d8e4e0" stroke-width="1"/>
+  <text x="1100" y="883" text-anchor="middle" font-size="18" font-weight="700" fill="#536b66">Evaluation feedback supports continuous system improvement</text>
+
+  <text x="900" y="1002" text-anchor="middle" font-size="14" fill="#7a8e89">Primary users: Traveller, Owner, Administrator</text>
+</svg>
